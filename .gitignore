@@ -1,0 +1,9 @@
+node_modules/
+contracts/out/
+contracts/cache/
+_studio/kit/
+*.env
+_studio/
+brand/tweets.html
+brand/X-KIT.md
+*.dev.json

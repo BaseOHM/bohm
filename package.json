@@ -1,0 +1,9 @@
+{
+  "name": "baseohm",
+  "version": "1.0.0",
+  "description": "BaseOHM: the OHM (3,3) fork on Base. Stakes and bonds live in a contract the owner cannot drain.",
+  "main": "server/index.js",
+  "scripts": { "start": "node server/index.js", "test": "cd contracts && forge test" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
