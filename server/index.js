@@ -112,7 +112,8 @@ async function build() {
     live: true, chain: CHAIN.name, block: head, now, reserve: RESERVE, mint: BOHM, treasuryAddr: treasury,
     rate, rebaseSec, apy: (Math.pow(1 + rate, 1095) - 1) * 100, index: num(v.index), epoch: Number(v.epochNumber), nextRebaseIn: Math.max(0, Number(v.nextEpoch) - now),
     totalStaked: staked, free, held: num(big(heldH)), bondOwed: num(v.bondOwed), nextReward: num(v.nextReward), supply: sup, stakingRatio: sup ? staked / sup : 0,
-    runwayDays: staked * rate > 0 ? free / (staked * rate) / 3 : null,
+    runwayDays: staked * rate > 0 ? Math.log(1 + free / staked) / Math.log(1 + rate) / 3 : null, // compounding, if nobody else joins
+    maxGrowth: staked > 0 ? 1 + free / staked : null,
     treasuryEth: treEth, treasury: treEth * P.eth, price: P.bohm, marketCap: P.mcap || P.bohm * sup,
     bonds: [{ open: v.bondsOpen === 1n && fresh && bondPerEth > 0, discount: disc, bohmPerEth: bondPerEth, marketPerEth: bondPerEth * (1 - disc), price: bondPerEth && P.eth ? P.eth / bondPerEth : 0, vestDays: Number(v.vestSeconds) / 86400, maxPayout: num(v.maxPayout) }],
     indexed, stakers: list.length,

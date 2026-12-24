@@ -14,7 +14,7 @@ const E18 = 10n ** 18n;
 setTimeout(() => { console.log('TIMEOUT'); process.exit(1); }, 100000).unref();
 (async () => {
   const tre0 = BigInt(await rpc('eth_getBalance', [TRE, 'latest']));
-  const T = create('src/MockBOHM.sol:MockBOHM', String(10n ** 27n)), R = create('src/BaseOHMReserve.sol:BaseOHMReserve', T, TRE, '3000');
+  const T = create('src/MockBOHM.sol:MockBOHM', String(10n ** 27n)), R = create('src/BaseOHMReserve.sol:BaseOHMReserve', T, TRE, '10000');
   const own = (to, sig, ...a) => cast('send', to, sig, ...a, '--private-key', PK);
   own(T, 'transfer(address,uint256)', R, String(5n * 10n ** 25n)); own(T, 'transfer(address,uint256)', USER, String(1000000n * E18 + 7n));
   own(R, 'setBondTerms(bool,uint256,uint256,uint256,uint256)', 'true', String(10000000n * E18), '1000', '432000', String(20000000n * E18));
@@ -28,8 +28,8 @@ setTimeout(() => { console.log('TIMEOUT'); process.exit(1); }, 100000).unref();
     const type = (s, v) => p.$eval(s, (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);
     const until = async (f, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await f()) return true; } catch (_) {} await wait(200); } return false; };
     await p.goto(U + '/app#stake', { waitUntil: 'load' });
-    await until(async () => (await txt('#caV')).startsWith('0x')); ok((await txt('#mApy')) === '2,558%', 'live APY read from chain', await txt('#mApy'));
-    await click('#connectBtn'); await until(() => p.$('.wbox2 button')); ok(/Coinbase Wallet.*detected/.test(await txt('.wbox2')), 'Coinbase Wallet offered first'); await click('.wbox2 button');
+    await until(async () => (await txt('#caV')).startsWith('0x')); ok((await txt('#mApy')) === '5,393,817%', 'live APY read from chain', await txt('#mApy'));
+    ok(/^[\d.]+ (days|yr|h)$|^—$/.test(await txt('#mRunway')), 'reward runway shown', await txt('#mRunway')); await click('#connectBtn'); await until(() => p.$('.wbox2 button')); ok(/Coinbase Wallet.*detected/.test(await txt('.wbox2')), 'Coinbase Wallet offered first'); await click('.wbox2 button');
     ok(await until(async () => /1\.00M/.test(await txt('#yBalance'))), 'wallet balance shown', await txt('#yBalance'));
     await click('#stakeMax'); ok((await p.$eval('#stakeAmt', (e) => e.value)) === '1000000.000000000000000007', 'Max is exact to the wei'); await click('#stakeBtn');
     ok(await until(async () => (await call(R, 'balanceOf(address)(uint256)', USER)) > 999999n * E18), 'approve + stake from the page');
@@ -37,7 +37,7 @@ setTimeout(() => { console.log('TIMEOUT'); process.exit(1); }, 100000).unref();
     ok(await until(async () => /Unstaking opens in/.test(await txt('#heldNote'))), 'hold countdown shown');
     await rpc('evm_increaseTime', [28801]); await rpc('evm_mine');
     ok(await until(async () => (await p.$eval('#rebaseBtn', (e) => e.style.display)) === ''), 'rebase button appears when due'); await click('#rebaseBtn');
-    ok(await until(async () => (await call(R, 'balanceOf(address)(uint256)', USER)) > 1002999n * E18), 'rebase paid 0.3%');
+    ok(await until(async () => (await call(R, 'balanceOf(address)(uint256)', USER)) > 1009999n * E18), 'rebase paid 1%');
     await p.evaluate(() => (location.hash = 'bond')); await until(() => p.$('#bondAmt_eth')); await type('#bondAmt_eth', '0.5'); ok(/5\.56M/.test(await txt('#bondOut_eth')), 'bond quote', await txt('#bondOut_eth')); await click('[data-bond]');
     ok(await until(async () => BigInt(await rpc('eth_getBalance', [TRE, 'latest'])) - tre0 >= E18 / 2n), 'bond ETH reached the treasury');
     await rpc('evm_increaseTime', [500000]); await rpc('evm_mine');
@@ -48,6 +48,7 @@ setTimeout(() => { console.log('TIMEOUT'); process.exit(1); }, 100000).unref();
     const m = await (await fetch(U + '/api/metrics')).json(); await wait(5500); const m2 = await (await fetch(U + '/api/metrics')).json(); await wait(600); const m3 = await (await fetch(U + '/api/metrics')).json();
     ok(m3.tape.length === 4 && m3.stakers === 0, 'tape and staker index match', JSON.stringify([m3.tape.length, m3.stakers]));
     ok((await call(T, 'balanceOf(address)(uint256)', R)) >= (await call(R, 'staked()(uint256)')) + (await call(R, 'bondOwed()(uint256)')), 'contract solvent');
+    { const s = 45e6, f = 1e7, r = 0.01, days = Math.log(1 + f / s) / Math.log(1 + r) / 3; let st = s, fr = f, n = 0; while (fr > 0) { const x = Math.min(st * r, fr); st += x; fr -= x; n++; } ok(Math.abs(n / 3 - days) < 0.34, 'runway formula matches a rebase-by-rebase run', n / 3 + ' vs ' + days); }
     ok(!errs.length, 'no page errors', errs.join('; '));
     // leave a populated state for the screenshot
     cast('send', T, 'approve(address,uint256)', R, String(10n ** 27n), '--from', USER, '--unlocked'); cast('send', R, 'stake(uint256)', String(3000000n * E18), '--from', USER, '--unlocked');

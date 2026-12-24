@@ -75,15 +75,17 @@
   function reanchor() { if (!M || !M.live) return; anchor = { index: M.index, nextIn: M.nextRebaseIn, t: Date.now(), shares: A && A.staked ? A.staked / A.index : 0, totalStaked: M.totalStaked }; }
 
   // ---- render ----
-  function roiRows() { const roi = (d) => Math.pow(1 + M.rate, (d * 86400) / M.rebaseSec) - 1; fitApy($('yApy'), M.apy); $('yRoi5').textContent = '+' + pct(roi(5)); $('yRoi7').textContent = '+' + pct(roi(7)); $('yRoi30').textContent = '+' + pct(roi(30)); $('yRoi1y').textContent = '+' + pct(roi(365)); }
+  function roiRows() { const roi = (d) => grow(d) - 1; fitApy($('yApy'), M.apy); $('yRoi5').textContent = '+' + pct(roi(5)); $('yRoi7').textContent = '+' + pct(roi(7)); $('yRoi30').textContent = '+' + pct(roi(30)); $('yLast').textContent = lasts(); }
+  const grow = (d) => Math.min(M.maxGrowth || Infinity, Math.pow(1 + M.rate, (d * 86400) / M.rebaseSec)); // never more than the pool holds
+  const lasts = () => M.runwayDays == null ? '—' : M.runwayDays >= 365 ? (M.runwayDays / 365).toFixed(1) + ' yr' : M.runwayDays >= 1 ? Math.round(M.runwayDays) + ' days' : (M.runwayDays * 24).toFixed(1) + ' h';
   function renderMetrics() {
     if (!M) return;
-    if (!M.live) { M.rate = 0.003; M.rebaseSec = 28800; M.apy = (Math.pow(1.003, 1095) - 1) * 100; M.price = 0; fitApy($('mApy'), M.apy); $('mApyNote').textContent = 'At the launch rate of 0.3% every 8 hours'; roiRows(); calc(); return; }
-    fitApy($('mApy'), M.apy); $('mApyNote').textContent = '+' + (M.rate * 100).toFixed(2) + '% every 8 hours, compounding';
+    if (!M.live) { M.rate = 0.01; M.rebaseSec = 28800; M.apy = (Math.pow(1.01, 1095) - 1) * 100; M.price = 0; fitApy($('mApy'), M.apy); $('mApyNote').textContent = 'At the launch rate of 1% every 8 hours, while rewards last'; roiRows(); calc(); return; }
+    fitApy($('mApy'), M.apy); $('mApyNote').textContent = '+' + (M.rate * 100).toFixed(2) + '% every 8 hours, compounding while rewards last';
     $('mTreasury').textContent = M.treasury ? money(M.treasury) : M.treasuryEth.toFixed(3) + ' ETH'; $('mBacking').textContent = M.treasuryEth.toFixed(4) + ' ETH';
     $('mPrice').textContent = M.price ? '$' + px(M.price) : '—'; $('mMc').textContent = M.marketCap ? 'mcap ' + money(M.marketCap) : 'once the pool is live';
     $('mRatio').textContent = pct(M.stakingRatio) + ' of supply' + (M.indexed ? ', ' + M.stakers + (M.stakers === 1 ? ' staker' : ' stakers') : '');
-    $('mRunway').textContent = M.runwayDays == null ? '—' : M.runwayDays >= 365 ? (M.runwayDays / 365).toFixed(1) + ' yr' : M.runwayDays >= 1 ? Math.round(M.runwayDays) + ' days' : (M.runwayDays * 24).toFixed(1) + ' h';
+    $('mRunway').textContent = lasts();
     $('mFree').textContent = 'of rewards at this rate';
     $('mEpoch').textContent = M.epoch; $('mNextRw').textContent = '+' + tok(M.nextReward) + ' bOHM';
     $('bHeld').textContent = tok(M.held); $('bStk').textContent = tok(M.totalStaked); $('bOwed').textContent = tok(M.bondOwed); $('bFree').textContent = tok(M.free); [M.free, M.bondOwed, M.totalStaked].forEach((v, i) => ($('g' + i).style.flexGrow = M.held ? Math.max(0.001, v / M.held) : 1));
@@ -177,7 +179,7 @@
     if (A) { const h = Math.max(0, A.heldFor - (Date.now() - A.at) / 1000); $('heldNote').textContent = A.staked && h > 0 ? 'Unstaking opens in ' + hms(h) : ''; }
   }
   function calc() { if (!M || !M.rate) return; const amt = parseFloat($('calcAmt').value) || 0, days = +$('calcDays').value; $('calcDaysL').textContent = days; $('calcPrice').textContent = M.price ? '$' + px(M.price) : '—';
-    const out = amt * Math.pow(1 + M.rate, (days * 86400) / M.rebaseSec); $('calcOut').textContent = tok(out) + ' bOHM'; $('calcMult').textContent = (out / (amt || 1)).toFixed(2) + '× your stake'; $('calcUsd').textContent = M.price ? money(out * M.price) : '—'; $('calcProfit').textContent = M.price ? '+' + money((out - amt) * M.price) : '+' + tok(out - amt) + ' bOHM'; }
+    const out = amt * grow(days); $('calcOut').textContent = tok(out) + ' bOHM'; $('calcMult').textContent = (out / (amt || 1)).toFixed(2) + '× your stake'; $('calcUsd').textContent = M.price ? money(out * M.price) : '—'; $('calcProfit').textContent = M.price ? '+' + money((out - amt) * M.price) : '+' + tok(out - amt) + ' bOHM'; }
   $('calcAmt').addEventListener('input', calc); $('calcDays').addEventListener('input', calc);
   loadConfig().then(loadMetrics).then(() => { if (wallet) loadAccount(); });
   setInterval(loadMetrics, 6000); setInterval(() => { if (wallet) loadAccount(); }, 8000); renderYourBonds(); setInterval(tick, 250);

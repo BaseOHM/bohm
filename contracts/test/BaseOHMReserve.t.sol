@@ -24,7 +24,7 @@ contract BaseOHMReserveTest {
     function setUp() public {
         vm.warp(1_700_000_000);
         t = new MockBOHM(1_000_000_000e18);
-        r = new BaseOHMReserve(IERC20(address(t)), treasury, 3000); // 0.3%/epoch
+        r = new BaseOHMReserve(IERC20(address(t)), treasury, 10000); // 1%/epoch
         t.transfer(alice, 1_000_000e18);
         t.transfer(bob, 1_000_000e18);
         t.transfer(address(r), 10_000_000e18); // reward inventory
@@ -40,17 +40,17 @@ contract BaseOHMReserveTest {
         eq(r.balanceOf(alice), 1000e18, "bal");
         vm.warp(block.timestamp + 8 hours);
         vm.prank(alice); r.unstakeAll();
-        near(t.balanceOf(alice), 1_000_003e18, 1e6, "back with one epoch");
+        near(t.balanceOf(alice), 1_000_010e18, 1e6, "back with one epoch");
     }
 
     function testRebaseGrowsStake() public {
         vm.prank(alice); r.stake(1000e18);
         vm.warp(block.timestamp + 8 hours);
         r.rebase();
-        near(r.balanceOf(alice), 1003e18, 1e6, "0.3%");
+        near(r.balanceOf(alice), 1010e18, 1e6, "1%");
         vm.warp(block.timestamp + 24 hours);
         r.rebase();
-        near(r.balanceOf(alice), 1000e18 * 1003 ** 4 / 1000 ** 4, 1e9, "compounds");
+        near(r.balanceOf(alice), 1000e18 * 101 ** 4 / 100 ** 4, 1e9, "compounds");
         uint256 b = r.balanceOf(alice);
         vm.prank(alice); r.unstakeAll();
         eq(t.balanceOf(alice), 1_000_000e18 - 1000e18 + b, "paid out");
@@ -60,12 +60,12 @@ contract BaseOHMReserveTest {
         vm.prank(alice); r.stake(1000e18);
         vm.prank(bob); r.stake(3000e18);
         vm.warp(block.timestamp + 8 hours); r.rebase();
-        near(r.balanceOf(alice), 1003e18, 1e6, "a");
-        near(r.balanceOf(bob), 3009e18, 1e6, "b");
+        near(r.balanceOf(alice), 1010e18, 1e6, "a");
+        near(r.balanceOf(bob), 3030e18, 1e6, "b");
     }
 
     function testRewardCappedByInventoryAndSolvent() public {
-        BaseOHMReserve r2 = new BaseOHMReserve(IERC20(address(t)), treasury, 5000);
+        BaseOHMReserve r2 = new BaseOHMReserve(IERC20(address(t)), treasury, 20000);
         t.transfer(address(r2), 1e18); // tiny inventory
         vm.prank(alice); t.approve(address(r2), type(uint256).max);
         vm.prank(alice); r2.stake(1000e18);
@@ -90,7 +90,7 @@ contract BaseOHMReserveTest {
     function testNonOwnerBlocked() public {
         vm.prank(alice); vm.expectRevert(bytes("owner")); r.setRate(1);
         vm.prank(alice); vm.expectRevert(bytes("owner")); r.withdrawFree(alice, 1);
-        vm.expectRevert(bytes("rate")); r.setRate(5001);
+        vm.expectRevert(bytes("rate")); r.setRate(20001);
     }
 
     function testBondVestsAndPaysTreasury() public {
@@ -143,7 +143,7 @@ contract BaseOHMReserveTest {
         vm.prank(alice); vm.expectRevert(bytes("held")); r.unstake(1e18);
         vm.warp(t0 + 8 hours - 1);
         vm.prank(alice); r.unstakeAll();
-        near(t.balanceOf(alice), 1_000_003e18, 1e6, "exactly one epoch for one epoch held");
+        near(t.balanceOf(alice), 1_000_010e18, 1e6, "exactly one epoch for one epoch held");
     }
 
     function testStrangerCannotExtendHold() public {

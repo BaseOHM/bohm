@@ -21,7 +21,7 @@ contract BaseOHMReserve {
 
     // ---- staking (sbOHM) ----
     uint256 public constant EPOCH = 8 hours;
-    uint256 public constant MAX_RATE = 5000; // 0.5% per epoch, in millionths
+    uint256 public constant MAX_RATE = 20000; // 2% per epoch, in millionths
     uint256 public index = 1e18; // bOHM per share
     uint256 public totalShares;
     mapping(address => uint256) public sharesOf;
