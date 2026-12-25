@@ -14,7 +14,7 @@ let BOHM = (process.env.BOHM_ADDR || '').toLowerCase();
 
 const config = () => ({
   chainId: CHAIN.chainId, chainName: CHAIN.name, rpcUrl: process.env.PUBLIC_RPC_URL || (process.env.CHAIN_ID ? CHAIN.rpc : NET.rpc), explorer: CHAIN.explorer,
-  reserve: RESERVE, mint: BOHM, x: process.env.X_URL || 'https://x.com/OHMOnBase', github: process.env.GITHUB_URL || 'https://github.com/BaseOHM/bohm',
+  reserve: RESERVE, mint: BOHM, x: process.env.X_URL || 'https://x.com/BaseChainOHM', github: process.env.GITHUB_URL || 'https://github.com/BaseOHM/bohm',
 });
 
 // ---------- JSON-RPC (reads go out as one batch) ----------
