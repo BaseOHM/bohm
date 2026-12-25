@@ -31,6 +31,7 @@ setTimeout(() => { console.log('TIMEOUT'); process.exit(1); }, 100000).unref();
     await until(async () => (await txt('#caV')).startsWith('0x')); ok((await txt('#mApy')) === '5,393,817%', 'live APY read from chain', await txt('#mApy'));
     ok(/^[\d.]+ (days|yr|h)$|^—$/.test(await txt('#mRunway')), 'reward runway shown', await txt('#mRunway')); await click('#connectBtn'); await until(() => p.$('.wbox2 button')); ok(/Coinbase Wallet.*detected/.test(await txt('.wbox2')), 'Coinbase Wallet offered first'); await click('.wbox2 button');
     ok(await until(async () => /1\.00M/.test(await txt('#yBalance'))), 'wallet balance shown', await txt('#yBalance'));
+    await type('#stakeAmt', '999999'); await click('#stakeBtn'); ok(/Minimum stake is 1,000,000/.test(await txt('#toast')), 'stake under 1M refused');
     await click('#stakeMax'); ok((await p.$eval('#stakeAmt', (e) => e.value)) === '1000000.000000000000000007', 'Max is exact to the wei'); await click('#stakeBtn');
     ok(await until(async () => (await call(R, 'balanceOf(address)(uint256)', USER)) > 999999n * E18), 'approve + stake from the page');
     ok((await call(T, 'allowance(address,address)(uint256)', USER, R)) === 0n, 'approval was for the exact amount, none left over');

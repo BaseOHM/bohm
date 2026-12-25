@@ -151,6 +151,7 @@
   $('stakeAmt').addEventListener('input', () => (maxAll = false));
   $('stakeBtn').onclick = async () => {
     const raw = $('stakeAmt').value, w = units(raw); if (!w) return toast('enter an amount', true);
+    if (stakeMode === 'stake' && w < 1000000n * 10n ** 18n) return toast('Minimum stake is 1,000,000 bOHM', true);
     if (!(await ready())) return;
     if (stakeMode === 'unstake' && A && A.heldFor - (Date.now() - A.at) / 1000 > 0) return toast('Unstaking opens in ' + hms(A.heldFor - (Date.now() - A.at) / 1000), true);
     if (stakeMode === 'stake') {
