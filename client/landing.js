@@ -1,5 +1,5 @@
 (function(){
-  const $=(i)=>document.getElementById(i); let rate=0.01,cap=Infinity;
+  const $=(i)=>document.getElementById(i); let rate=0.0075,cap=Infinity;
   const f=(n)=>n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e7?(n/1e6).toFixed(1)+'M':Math.round(n).toLocaleString('en-US');
   const bars=$('bars'); for(let i=0;i<60;i++)bars.appendChild(document.createElement('i'));
   function draw(){const d=+$('days').value,a=parseFloat($('amt').value.replace(/,/g,''))||0,g=(x)=>Math.min(cap,Math.pow(1+rate,x*3)),max=g(60);

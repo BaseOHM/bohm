@@ -82,7 +82,7 @@
     if (!M) return;
     if (M.mint) { const bar = $('ca'); bar.classList.remove('pre'); $('caV').textContent = M.mint; $('caCopy').style.display = ''; bar.href = (CFG ? CFG.explorer : 'https://basescan.org') + '/token/' + M.mint; bar.target = '_blank'; }
     $('mPrice').textContent = M.price ? '$' + px(M.price) : '—'; $('mMc').textContent = M.marketCap ? 'mcap ' + money(M.marketCap) : 'once the pool is live';
-    if (!M.live) { M.rate = 0.01; M.rebaseSec = 28800; M.apy = (Math.pow(1.01, 1095) - 1) * 100; fitApy($('mApy'), M.apy); $('mApyNote').textContent = 'At the launch rate of 1% every 8 hours, while rewards last'; roiRows(); calc(); return; }
+    if (!M.live) { M.rate = 0.0075; M.rebaseSec = 28800; M.apy = (Math.pow(1.0075, 1095) - 1) * 100; fitApy($('mApy'), M.apy); $('mApyNote').textContent = 'At the current rate of 0.75% every 8 hours, while rewards last'; roiRows(); calc(); return; }
     fitApy($('mApy'), M.apy); $('mApyNote').textContent = !(M.free > 0) ? 'The reward pool is empty. Rebases start paying when it is loaded.' : '+' + (M.rate * 100).toFixed(2) + '% every 8 hours, compounding while rewards last';
     $('mTreasury').textContent = M.treasury ? money(M.treasury) : M.treasuryEth.toFixed(3) + ' ETH'; $('mBacking').textContent = M.treasuryEth.toFixed(4) + ' ETH';
     $('mRatio').textContent = pct(M.stakingRatio) + ' of supply' + (M.indexed ? ', ' + M.stakers + (M.stakers === 1 ? ' staker' : ' stakers') : '');
