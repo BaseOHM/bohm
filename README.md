@@ -14,4 +14,4 @@ BaseOHMReserve on Base: `0x84e29decf8e8cebe8e678d909c2adf4a3b2de6f3`
 
 $bOHM on Base: `0x023a1e63cf3fbccbcd4ac963cc5ed46da07acccc`
 
-https://baseohm.xyz | https://x.com/BaseChainOHM
+https://baseohm.xyz | https://x.com/BaseOHMxyz
