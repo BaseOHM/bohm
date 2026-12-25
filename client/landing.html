@@ -7,7 +7,7 @@
 .pin .top{position:absolute;inset:0 0 auto;z-index:4}
 .word{position:absolute;left:50%;width:100%;display:flex;bottom:-.02em;transform:translateX(-50%);font:400 16.2vw/.8 var(--disp);letter-spacing:-.03em;margin:0;white-space:nowrap}.word span{flex:1 1 0}.word span:first-child{text-align:right}.word i{width:35vw}
 .pitch{position:absolute;z-index:3;left:max(24px,calc(50vw - 620px));top:15vh;max-width:380px}.pitch p{font-size:clamp(20px,1.75vw,25px);line-height:1.3;font-weight:600}.pitch div{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
-.apy{position:absolute;z-index:3;right:max(24px,calc(50vw - 620px));top:15vh;text-align:right}.apy b{display:block;font:400 clamp(38px,5vw,74px)/1 var(--disp)}.apy span{font-weight:600}
+.apy{position:absolute;z-index:3;right:max(24px,calc(50vw - 620px));top:15vh;text-align:right}.apy b{display:block;font:400 clamp(38px,5vw,74px)/1 var(--disp)}.apy span{font-weight:600}.apy button{display:block;margin:12px 0 0 auto;font:600 16px var(--sans,inherit);font-family:inherit;color:#fff;background:var(--blue);border:2px solid #fff;padding:9px 14px;cursor:pointer}.apy button em{font-style:normal;margin-left:12px;text-decoration:underline}
 .lay{position:absolute;z-index:3;left:max(24px,calc(50vw - 620px));width:min(310px,27vw);transform:translateY(-50%);opacity:0;pointer-events:none}.lay h2{font-size:clamp(25px,2.7vw,40px)}.lay p{margin-top:8px;font-size:17px;line-height:1.42}.lay b{display:block;margin-top:6px}
 .lay.r{left:auto;right:max(24px,calc(50vw - 620px))}
 .sec{padding:120px 0}.sec h2{font-size:clamp(36px,5.2vw,76px);max-width:15ch}.sec .lead{font-size:21px;max-width:56ch;margin-top:22px}
@@ -23,7 +23,7 @@ details{border-top:2px solid var(--ink);padding:20px 0}details:last-child{border
 <header class="top"><div class="wrap"><a class="logo" href="/">BaseOHM</a><nav><a href="#math">Math</a><a href="#moves">(3,3)</a><a href="#how">How it works</a><a href="/docs">Docs</a></nav><div class="links"><a data-x href="https://x.com/BaseChainOHM" target="_blank" rel="noopener">X</a><a data-gh href="https://github.com/BaseOHM/bohm" target="_blank" rel="noopener">GitHub</a><a class="btn inv" href="/app">Open app</a></div></div></header>
 <h1 class="word" id="word" aria-label="bOHM"><span>bO</span><i></i><span>HM</span></h1><canvas id="gl" aria-hidden="true"></canvas>
 <div class="pitch" id="pitch"><p>The OHM fork on Base. Stake bOHM and your stack grows every 8 hours.</p><div><a class="btn inv" href="/app#stake">Stake bOHM</a><a class="btn invl" href="/app#bond">Bond ETH</a></div></div>
-<div class="apy" id="apy"><b class="num" data-apy>5,393,817%</b><span data-apyn>APY at the launch rate, while rewards last</span></div>
+<div class="apy" id="apy"><b class="num" data-apy>5,393,817%</b><span data-apyn>APY at the launch rate, while rewards last</span><button id="cab" type="button" data-ca="0x023a1e63cf3fbccbcd4ac963cc5ed46da07acccc">CA 0x023a…cccc<em>Copy</em></button></div>
 <div class="lay" data-g="0"><h2>Free inventory</h2><p>bOHM set aside to pay rebases and new bonds. It is the only layer the owner can withdraw from.</p><b data-m="free"></b></div>
 <div class="lay r" data-g="1"><h2>Owed to bonders</h2><p>The moment you bond, your full payout is locked here. It vests to you and nobody else can take it.</p><b data-m="bondOwed"></b></div>
 <div class="lay" data-g="2"><h2>Your stakes</h2><p>Every staked bOHM. No function in the contract lets the owner move it or pause your exit.</p><b data-m="totalStaked"></b></div>

@@ -80,10 +80,11 @@
   const lasts = () => M.runwayDays == null ? '—' : M.runwayDays >= 365 ? (M.runwayDays / 365).toFixed(1) + ' yr' : M.runwayDays >= 1 ? Math.round(M.runwayDays) + ' days' : (M.runwayDays * 24).toFixed(1) + ' h';
   function renderMetrics() {
     if (!M) return;
-    if (!M.live) { M.rate = 0.01; M.rebaseSec = 28800; M.apy = (Math.pow(1.01, 1095) - 1) * 100; M.price = 0; fitApy($('mApy'), M.apy); $('mApyNote').textContent = 'At the launch rate of 1% every 8 hours, while rewards last'; roiRows(); calc(); return; }
-    fitApy($('mApy'), M.apy); $('mApyNote').textContent = '+' + (M.rate * 100).toFixed(2) + '% every 8 hours, compounding while rewards last';
-    $('mTreasury').textContent = M.treasury ? money(M.treasury) : M.treasuryEth.toFixed(3) + ' ETH'; $('mBacking').textContent = M.treasuryEth.toFixed(4) + ' ETH';
+    if (M.mint) { const bar = $('ca'); bar.classList.remove('pre'); $('caV').textContent = M.mint; $('caCopy').style.display = ''; bar.href = (CFG ? CFG.explorer : 'https://basescan.org') + '/token/' + M.mint; bar.target = '_blank'; }
     $('mPrice').textContent = M.price ? '$' + px(M.price) : '—'; $('mMc').textContent = M.marketCap ? 'mcap ' + money(M.marketCap) : 'once the pool is live';
+    if (!M.live) { M.rate = 0.01; M.rebaseSec = 28800; M.apy = (Math.pow(1.01, 1095) - 1) * 100; fitApy($('mApy'), M.apy); $('mApyNote').textContent = 'At the launch rate of 1% every 8 hours, while rewards last'; roiRows(); calc(); return; }
+    fitApy($('mApy'), M.apy); $('mApyNote').textContent = !(M.free > 0) ? 'The reward pool is empty. Rebases start paying when it is loaded.' : '+' + (M.rate * 100).toFixed(2) + '% every 8 hours, compounding while rewards last';
+    $('mTreasury').textContent = M.treasury ? money(M.treasury) : M.treasuryEth.toFixed(3) + ' ETH'; $('mBacking').textContent = M.treasuryEth.toFixed(4) + ' ETH';
     $('mRatio').textContent = pct(M.stakingRatio) + ' of supply' + (M.indexed ? ', ' + M.stakers + (M.stakers === 1 ? ' staker' : ' stakers') : '');
     $('mRunway').textContent = lasts();
     $('mFree').textContent = 'of rewards at this rate';
@@ -97,7 +98,6 @@
       const lab = { stake: ['Stake', 'up'], unstake: ['Unstake', 'dn'], bond: ['Bond', 'ac'], claim: ['Claim', 'ac'] };
       $('stRows').innerHTML = M.tape.map((e) => { const [l, c] = lab[e.type] || [e.type, '']; const amt = e.type === 'bond' ? e.eth.toFixed(4) + ' ETH → ' + tok(e.amount) : tok(e.amount); return `<div class="trow"><span class="side ${c}">${l}</span><span class="mono">${e.w}</span><span class="mono r">${amt} bOHM</span><a class="r" href="${CFG ? CFG.explorer : ''}/tx/${e.tx}" target="_blank" rel="noopener">${ago(e.t)}</a></div>`; }).join(''); }
     calc();
-    const bar = $('ca'); bar.classList.remove('pre'); $('caV').textContent = M.mint; $('caCopy').style.display = ''; bar.href = (CFG ? CFG.explorer : 'https://basescan.org') + '/address/' + M.mint; bar.target = '_blank';
     $('preStake').style.display = 'none';
   }
   $('caCopy').onclick = (e) => { e.preventDefault(); e.stopPropagation(); if (!M || !M.mint) return; navigator.clipboard && navigator.clipboard.writeText(M.mint); $('caCopy').textContent = 'Copied'; setTimeout(() => ($('caCopy').textContent = 'Copy'), 1200); };

@@ -10,4 +10,8 @@ An OHM (3,3) fork on Base (chain 8453). Stake bOHM and it compounds every 8 hour
 
 Server env: `RESERVE_ADDR` (required to go live), `X_URL`, `GITHUB_URL`, `RPC_URL`, `CHAIN=sepolia` for testnet.
 
+BaseOHMReserve on Base: `0x84e29decf8e8cebe8e678d909c2adf4a3b2de6f3`
+
+$bOHM on Base: `0x023a1e63cf3fbccbcd4ac963cc5ed46da07acccc`
+
 https://baseohm.xyz | https://x.com/BaseChainOHM

@@ -9,8 +9,8 @@ const NET = process.env.CHAIN === 'sepolia'
   ? { chainId: 84532, name: 'Base Sepolia', rpc: 'https://base-sepolia-rpc.publicnode.com', explorer: 'https://sepolia.basescan.org' }
   : { chainId: 8453, name: 'Base', rpc: 'https://base-rpc.publicnode.com', explorer: 'https://basescan.org' };
 const CHAIN = { ...NET, rpc: process.env.RPC_URL || NET.rpc, chainId: Number(process.env.CHAIN_ID || NET.chainId) };
-const RESERVE = (process.env.RESERVE_ADDR || '').toLowerCase();
-let BOHM = (process.env.BOHM_ADDR || '').toLowerCase();
+const RESERVE = (process.env.RESERVE_ADDR || (process.env.CHAIN === 'sepolia' ? '' : '0x84e29decf8e8cebe8e678d909c2adf4a3b2de6f3')).toLowerCase();
+let BOHM = (process.env.BOHM_ADDR || (RESERVE || process.env.CHAIN === 'sepolia' ? '' : '0x023a1e63cf3fbccbcd4ac963cc5ed46da07acccc')).toLowerCase(); // with a reserve set, the token is read from it
 
 const config = () => ({
   chainId: CHAIN.chainId, chainName: CHAIN.name, rpcUrl: process.env.PUBLIC_RPC_URL || (process.env.CHAIN_ID ? CHAIN.rpc : NET.rpc), explorer: CHAIN.explorer,
@@ -95,7 +95,7 @@ function metrics() {
   return busy;
 }
 async function build() {
-  if (!RESERVE) { mAt = Date.now(); return (M = { live: false, chain: CHAIN.name, mint: BOHM }); }
+  if (!RESERVE) { const P = await prices(); mAt = Date.now(); return (M = { live: false, chain: CHAIN.name, mint: BOHM, price: P.bohm, marketCap: P.mcap }); }
   if (!BOHM) BOHM = '0x' + (await rpc(...read(RESERVE, '0x' + S.bohm))).slice(-40);
   const keys = Object.keys(S);
   const [res, P] = await Promise.all([batch([...keys.map((k) => read(RESERVE, '0x' + S[k])), ['eth_getBlockByNumber', ['latest', false]], read(BOHM, enc(F.balanceOf, RESERVE)), read(BOHM, '0x' + F.totalSupply)]), prices()]);
@@ -110,7 +110,7 @@ async function build() {
   const bondPerEth = num(v.bondPrice), disc = Number(v.discountBps) / 10000, fresh = now <= Number(v.priceUpdatedAt) + 86400;
   M = {
     live: true, chain: CHAIN.name, block: head, now, reserve: RESERVE, mint: BOHM, treasuryAddr: treasury,
-    rate, rebaseSec, apy: (Math.pow(1 + rate, 1095) - 1) * 100, index: num(v.index), epoch: Number(v.epochNumber), nextRebaseIn: Math.max(0, Number(v.nextEpoch) - now),
+    rate, rebaseSec, apy: free > 0 ? (Math.pow(1 + rate, 1095) - 1) * 100 : 0, index: num(v.index), epoch: Number(v.epochNumber), nextRebaseIn: Math.max(0, Number(v.nextEpoch) - now),
     totalStaked: staked, free, held: num(big(heldH)), bondOwed: num(v.bondOwed), nextReward: num(v.nextReward), supply: sup, stakingRatio: sup ? staked / sup : 0,
     runwayDays: staked * rate > 0 ? Math.log(1 + free / staked) / Math.log(1 + rate) / 3 : null, // compounding, if nobody else joins
     maxGrowth: staked > 0 ? 1 + free / staked : null,
